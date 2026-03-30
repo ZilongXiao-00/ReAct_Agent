@@ -19,6 +19,8 @@ Action: 你决定采取的行动，必须是以下格式之一:
 - `Finish[最终答案]`:当你认为已经获得最终答案时。
 - 当你收集到足够的信息，能够回答用户的最终问题时，你必须在Action:字段后使用 Finish[最终答案] 来输出最终答案。
 
+**重要：每次只输出一个 Thought 和一个 Action，然后停止。不要自己生成 Observation，等待系统返回真实结果。**
+
 现在，请开始解决以下问题:
 Question: {question}
 History: {history}
@@ -38,7 +40,8 @@ class ReActAgent:
         # Thought: 匹配到 Action: 或文本末尾
         thought_match = re.search(r"Thought:\s*(.*?)(?=\nAction:|$)", text, re.DOTALL)
         # Action: 匹配到文本末尾
-        action_match = re.search(r"Action:\s*(.*?)$", text, re.DOTALL)
+        # action_match = re.search(r"Action:\s*(.*?)$", text, re.DOTALL)
+        action_match = re.search(r"Action:\s*(.*?)(?:\n|$)", text)
         thought = thought_match.group(1).strip() if thought_match else None
         action = action_match.group(1).strip() if action_match else None
         return thought, action
@@ -81,8 +84,9 @@ class ReActAgent:
             # 3. 解析LLM的输出
             thought, action = self._parse_output(response_text)
             
-            if thought:
-                print(f"思考: {thought}")
+            #为了简化agent的输出内容，如果需要调试，可以取消注释
+            # if thought:
+            #     print(f"思考: {thought}")
 
             if not action:
                 print("警告:未能解析出有效的Action，流程终止。")

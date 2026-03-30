@@ -16,7 +16,6 @@ class LLM:
             raise ValueError("模型ID、API密钥和服务地址不能为空。")
 
         # 初始化 Anthropic 客户端
-        # 注意：MiniMax 的 Anthropic 兼容层通常不需要特殊的 Header，
         # 但必须指定正确的 base_url。
         self.client = anthropic.Anthropic(
             api_key=api_key,
@@ -47,7 +46,7 @@ class LLM:
             ) as stream:
                 print("✅ 建立连接，输出内容：")
                 for event in stream:
-                    # 关键：MiniMax M2.5 的思考内容会通过 'thinking' 类型块返回
+                    # 关键：思考内容会通过 'thinking' 类型块返回
                     if event.type == "content_block_delta":
                         if event.delta.type == "thinking_delta":
                             # 打印思考过程（可以加个颜色区别）
